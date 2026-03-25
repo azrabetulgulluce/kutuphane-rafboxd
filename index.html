@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="tr" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Kütüphane</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="py-3 text-center border-bottom mb-3">
+  <div class="container">
+    <h1 class="fw-bold">Rafboxd</h1>
+    <p class style="color:gold;">“Okuduklarını hatırla, yenilerini bul.”</p>
+  </div>
+
+  <div class="container position-relative mb-3">
+    <div class="d-flex flex-column align-items-center mx-auto" style="gap:6px; margin-top:31px;">
+      <button id="filter-read" class="btn btn-outline-light btn-sm">Sadece Okuduklarımı Göster</button>
+      <button id="random-book" class="btn btn-warning btn-sm">Rastgele Kitap Öner</button>
+    </div>
+
+    <div class="d-flex flex-column position-absolute" style="top:10px; right:10px; gap:6px;">
+      <button id="filter-favorite" class="btn btn-outline-danger btn-sm"><i class="bi bi-suit-heart"></i> Favoriler</button>
+      <button id="filter-toread" class="btn btn-outline-info btn-sm"><i class="bi bi-bookmarks"></i> Okunacaklar</button>
+      <button id="my-quotes" class="btn btn-outline-warning btn-sm"><i class="bi bi-chat-quote"></i> Alıntılarım</button>
+      <a href="kitapligim.html" class="btn btn-primary" style="margin-top: -245px; opacity: 0.8;"><i class="bi bi-book"></i> Kitaplığım</a>
+    </div>
+  </div>
+
+  <div class="position-absolute" style="top:10px; left:10px; width:180px;">
+    <div class="input-group input-group-sm">
+      <span class="input-group-text bg-dark border-0 text-light">
+        <i class="bi bi-search"></i>
+      </span>
+      <input type="text" id="search-input" class="form-control form-control-sm bg-dark text-light border-0" placeholder="Kitap ara...">
+    </div>
+  </div>
+</header>
+
+<main class="container py-3">
+  <div class="row row-cols-1 row-cols-md-3 g-3" id="books-container"></div>
+</main>
+
+<footer class="py-3 text-center border-top">
+  <p class="mb-0">© 2025 Rafboxd</p>
+</footer>
+
+<div class="modal fade" id="bookModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-dark text-light">
+      <div class="modal-header">
+        <h5 class="modal-title" id="bookModalTitle"></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+      </div>
+      <div class="modal-body d-flex align-items-start" id="bookModalBody"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="quotesModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg">
+    <div class="modal-content bg-dark text-light">
+      <div class="modal-header d-flex justify-content-between align-items-center w-100">
+        <h5 class="modal-title">Alıntılarım</h5>
+        <div>
+          <button id="clearQuotes" class="btn btn-sm btn-danger me-2"><i class="bi bi-trash"></i> Temizle</button>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+        </div>
+      </div>
+      <div class="modal-body" id="quotesModalBody" style="max-height:60vh; overflow:auto;"></div>
+    </div>
+  </div>
+</div>
+<div id="kitap-listesi" class="d-flex flex-wrap justify-content-center"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const books = [
+  { title: 'Hayat İmkansız', author: 'Matt Haig', description: 'Bazen bize sihir gibi görünen şey, yaşamın henüz anlayamadığımız bir parçasıdır...', pages: 358, cover: 'https://domingo.com.tr/cdn/shop/files/hayat_imkansiz_rgb_1024x1024@2x.jpg?v=1725974475', fullText: 'Grace Winters hayata küsmüş emekli bir matematik öğretmeni. Günlerini televizyon izleyip kitap okuyarak, beyninin körelmemesi için bulmaca çözerek geçiriyor. Bir zamanlar üstüne titrediği bahçesine bile ilgisini kaybetmiş. Yalnız, yapayalnız hissediyor. Yıllardır görmediği ve haber almayı beklemediği bir arkadaşının ona bir Akdeniz adasındaki köhne evini miras bıraktığını öğrenince, Grace bir planı ya da cebinde bir ada rehberi olmadan, aklında sorular ve tek yön uçak biletiyle, kendini İbiza’da buluyor. "Neden ben? Neden bu ev?" Arkadaşının hayatına −ve ölümüne− dair cevaplar İbiza’nın engebeli tepeleri ile altın kumsalları arasında gizli. Parça parça bulabildikleri ise en uçuk hayal gücünün sınırlarını zorlayacak kadar tuhaf. Ve imkânsız gibi duran bütünü görebilmek için Grace, önce kendi geçmişiyle yüzleşmek zorunda. Dünya çapında bir yayıncılık hadisesine dönüşen Gece Yarısı Kütüphanesi’nin yazarından umudun ve yeni başlangıçların dönüştürücü gücüne dair enfes bir roman.' },
+  { title: 'Ricardo Quaresma', author: 'Murat Aksoy', description: 'O, Ronaldo’yu yedek bırakan asi bir ruhtu... Kara Kartal’la buluştu.', pages: 137, cover:'https://m.media-amazon.com/images/I/61FMMkJhwjL._SY466_.jpg', fullText: 'Ona “trivela’nın kralı” diyorlar... “Rabona” ondan soruluyor... 2016’da Portekiz formasıyla Avrupa Şampiyonu oldu. Manchester United’ın Fransız yıldızı Paul Pogba’nın dahi örnek ve ilham aldığı bir efsane... O, Ronaldo’yu yedek bırakan asi bir ruhtu... Kara Kartal’la buluştu. Onunkisi yoksulluğun ve huysuzluğun hikâyesi... Bitmesini hiç istemeyeceğiniz!'},
+  { title: 'Percy Jackson', author: 'Rick Riordan', description: 'Percy Jackson. 12 yaşında, hiperaktif, okuma yazmada sorunları olan ve başı beladan bir türlü kurtulmayan bir çocuk!', pages: 363, cover: 'https://img.kitapyurdu.com/v1/getImage/fn:11761167/wh:true/wi:800', fullText: 'Peşine takılan, ne olduklarını bir türlü anlayamadığı birtakım doğaüstü yaratıklar da cabası! Bütün bunların sebebi aslında babasının bir Yunan tanrısı olması, fakat sorunları çözmek tamamen Percy’ye kalmış durumda. Serinin bu ilk kitabında Percy kendini ispatlamak için Zeus’un çalınan şimşeğini bulup hırsız olmadığını herkese göstermek zorunda kalıyor. Yıllardır görmediği babasıyla yüzleşmesi ve tanrılardan bile çok daha güçlü bir hazineyi ortaya çıkarması ise apayrı bir hikaye…' },
+  { title: 'Son Olimposlu', author: 'Rick Riordan', description: 'Percy Jackson ve Olimposlular-Son Olimposlu Çizgi Romanı', pages: 128, cover: 'https://i.dr.com.tr/cache/500x400-0/originals/0002103899001-1.jpg', fullText: 'Melezler zafer kazanma şanslarının zayıf olduğunu bilerek Titanlara karşı mücadele etmeye hazırlanırken, savaş giderek yaklaşıyor. Kronos’un ordusu her zamankinden de güçlü. Zalim Titan’ın gücü, tarafına çektiği her tanrı ve melezle birlikte daha da artıyor. Olimpos’un tanrıları her yeri yakıp yıkan Tayfun’la uğraşırken, Kronos neredeyse savunmasız kalan Olimpos’a, New York’a yürüyor. Şimdi bütün iş Percy ve melez ordusuna kalmış durumda. On altıncı yaş günüyle ilgili uzun zamandır beklenen kehanet nihayet açıklığa kavuşurken, Percy’nin vakti daralıyor. Batı medeniyeti, Manhattan sokaklarında büyük bir savaşla karşı karşıya ve Percy belki de kendi kaderine karşı savaşıyor olmanın korkusuyla yüzleşiyor.'},
+  { title: 'Gece Yarısı Kütüphanesi', author: 'Matt Haig', description: 'Yaşamla ölüm arasında bir kütüphane var,” dedi. “Bu kütüphanedeki raflar sonsuza kadar gider.', pages: 283, cover: 'https://domingo.com.tr/cdn/shop/products/Geceyaris_K_400px_540x.jpg?v=1622030820', fullText: 'Nora Seed berbat halde. Kedisi öldü. İşinden kovuldu. Abisi onunla konuşmuyor. Kimsenin ona ihtiyacı yok. Art arda alınmış kötü kararların sonucunda bir kütüphanede buluyor kendini. Zamanın hiç akmadığı bir gece yarısı kütüphanesinde, sonsuz sayıda kitabın ortasında... Kitapların her birinde Nora’nın farklı bir hayatı yazılı. Başka kararlar verseydi yaşamış olabileceği hayatlar. Farklı kariyerler, farklı eşler, farklı arkadaşlar, farklı şehirler arasında gidip gelen Nora’nın aklı sorularla doluyor. Mutluluk sadece önemli sandığımız seçimlerde mi gizli? Yanlış giden her detayın sorumlusu gerçekten biz miyiz? Hayatı yaşanılır kılan ne? Yanlış bir karar insanın tüm hayatına mal olabilir mi? İngiliz edebiyatının önemli isimlerinden Matt Haig; Nora’nın pişmanlıklara, ihtimallere ve yeniden seçme imkânına dair çıktığı bu yolculukta, ona eşlik edecek okurlara sürükleyici ve insanın en temel sorunlarını konu alan bir kurgu sunuyor.'},
+  { title: 'Küçük Prens', author: 'Antoine de Saint-Exupéry', description: '“Sizin yaşadığınız yerde insanlar…”', pages: 120, cover: 'https://upload.wikimedia.org/wikipedia/tr/f/f5/Kucukprens.jpg', fullText: 'dedi Küçük Prens, “aynı bahçede beş bin gül yetiştiriyor—buna rağmen onun içinde aradıklarını bulamıyorlar.” “Aradıklarını bulamıyorlar,” diye tekrarladım. “Oysaki aradıkları şey tek bir gülde veya birazcık suda bulunabilir.” “Evet, doğru,” dedim. Ve Küçük Prens ekledi: “Ama gözler kördür. Kişi yüreğiyle görmeli…”' },
+  { title: 'Satranç', author: 'Stefan Zweig', description: 'Rastlantı sonucu eline geçen bir kitapla satrancı öğrenen Dr. B’nin öyküsüdür görünüşte Satranç.', pages: 69, cover: 'https://www.bilgiyayinevi.com.tr/u/bilgiyayinevi/img/c/s/a/satrancb5676aeaf36789f04c35f185326ccbed.jpg', fullText: 'Ama derinlerde bir veda mektubudur aslında. Stefan Zweig’ın Brezilya’da sürgündeyken yazdığı ve Şubat 1942’deki intiharından birkaç ay önce tamamladığı Satranç, Avrupa kültürünün nasyonal sosyalist tehlike altında yok oluşuna işaret eder. Avrupa kültürüne elveda derken yaşama da veda etmeyi seçen Zweig’ın son yapıtı Satranç, gerilimli kurgusu ve kahramanın ruhsal gelgitlerinin işlendiği dokusuyla, kısa ama her bakımdan etkileyici olağanüstü bir uzun öyküdür.' },
+  { title: 'Sherlock Holmes', author: 'Arthur Conan Doyle', description: 'Suç dosyaları ve Sherlock Holmes’in zekasıyla çözülen gizemli davalar.', pages: 256, cover: 'https://domingo.com.tr/cdn/shop/products/KizilDosya_540x.jpg?v=1569292736', fullText: 'Suç dosyaları sürekli olarak bu noktaya dayanıyor. Bir adamdan suç işledikten aylar sonra şüphelinilir. Çamaşırları ya da giysileri incelenir ve üzerlerinde kahverengi lekeler bulunur. Bunlar kan lekesi midir, çamur izi midir, pas lekesi midir, nedir? Bu soru pek çok uzmanın aklını karıştırmıştır. Çünkü güvenilir bir test yoktu. Şimdi elimizde Sherlock Holmes’in testi var ve artık hiçbir güçlük yaşanmayacak.”' },
+  { title: 'İnsanlar', author: 'Matt Haig', description: 'Profesör Andrew Martin, insanlardan tiksinmeye başlar…', pages: 283, cover: 'https://domingo.com.tr/cdn/shop/products/insanlargorsel_900x.jpg?v=1647848235', fullText: '“Bu satırları okuyanlarınızın büyük çoğunluğunun, insanların bir mitten ibaret olduğuna inandığını biliyorum ama ben size onların gerçekten var olduklarını bildirmek üzere buradayım. Bilmeyenler için söyleyeyim, insan dediğimiz şey orta zekâlı ve iki ayaklı bir yaşam formu; evrenin çok ıssız bir köşesinde yer alan küçük ve sulu bir gezegende, büyük ölçüde yanılsamalarla dolu bir varoluş sürdürüyor.” Yağmurlu bir akşamda Profesör Andrew Martin, önce dünyanın en büyük matematik bilmecesini çözmeyi başarıyor, ardından sırra kadem basıyor. Nihayet bir yol kenarında çırılçıplak halde bulunduğunda, kıyafetsizlikten daha ciddi bir meselesi olduğu ortaya çıkıyor: Andrew Martin artık insanlardan tiksiniyor; görünüşlerinden de yiyip içtiklerinden de bitmeyen şiddet ve savaş arzularından da... Yabancı bir tür arasında kaybolmuş hissediyor kendini. Sevgi ve aile kavramları onda şaşırtıcı bir ilgi uyandırsa da tüm sakinlerinden nefret ediyor; Newton hariç... Ama o da bir köpek işte... Sahi, kim bu adam? Onun –ya da herhangi birinin– insanlık hakkındaki tüm fikrini değiştiren şey ne olabilir?' },
+  { title: 'Savaş Pilotu', author: 'Antoine de Saint-Exupéry', description: 'Exupéry, aslında bir pilottu ve bir pilot olarak uçağının içinde öldü.', pages: 258, cover: 'https://kitapci.com.tr/savas-pilotu-tam-metin-dokuz-yayinlari-6-10-yas-ilkogretim-cocuk-kitaplari-dokuz-yayinlari-antoine-de-saint-exupery-15004-41-B.jpg', fullText: 'Savaş Pilotu’nda yazar, garip bir önseziyle, adeta kendi ölümünü anlatmaktadır. Bu işi yapmanın, zevki, tadı ve zorluğu gözler önüne serilmektedir.'},
+  { title: 'Beyaz Diş', author: 'Jack London', description: 'Issız Diyarı, yabanı, buz kalpli Kuzey Toprakları’ndaki hayatı konu edindiği ikinci romanı Beyaz Diş’tir.', pages: 258, cover: 'https://img.kitapyurdu.com/v1/getImage/fn:5158829/wh:true/wi:800', fullText: 'Vahşetin Çağrısı’na kendini bırakmış bir annenin yavrusu Beyaz Diş’in diyarıdır anlatılan. Onun hayranlık uyandırıcı zekâsı ve içgüdüleriyle kendini var edişinin ve “insan tanrılar”ın yaşamına geri dönüşünün enfes hikayesi…'},
+  { title: 'Ronaldo', author: 'Harry Coninx', description: 'Futbol kurallarına meydan okuyan, sayısız şampiyonluğa ve gol krallığına ismini yazdıran ‘CR7’...', pages: 132, cover: 'https://img.kitapyurdu.com/v1/getImage/fn:11682047/wh:true/wi:800?_gl=1*g2o5yp*_up*MQ..*_ga*MTI0NzMwMjQzOC4xNzYxMDY2MTE1*_ga_9024PBD45N*czE3NjEwNjYxMTUkbzEkZzAkdDE3NjEwNjYxMTUkajYwJGwwJGgxNjIxOTM2MjIy', fullText: 'Sokak aralarında oynanan maçlardan dünya devlerinin sahalarına uzanan bir başarı öyküsü onunkisi. Küçük Cristiano’nun en büyük tutkusu futboldu. Topu olmadığı için pet şişelerle oynadığı bir futbol krallığı bile kurmuştu kendine. Ve kendi dünyasında olduğu gibi dünya futbolunun da kralı olmayı ta o zaman kafasına koymuştu. Zirveye giden yolda başarı basamaklarını teker teker tırmanan Cristiano, karşılaştığı tüm imkânsızlıklara rağmen kararlılığının, sağlam iradesinin ve sıkı çalışmasının meyvesini alırken nasıl bir efsaneye dönüştüğünü de tüm dünyaya gösterecekti. O artık milyonların idolü ‘Ronaldo’ olmuştu.'},
+  { title: 'Melez Günlükleri', author: 'Rick Riordan', description: 'Percy Jackson ve Olimposlular serilerine destek hikâyeler içeren bu kitapta, sevilen karakterler hakkında okumadığınız gerçekler açığa çıkıyor.', pages: 235, cover: 'https://img.kitapyurdu.com/v1/getImage/fn:11929584/wh:true/wi:800?_gl=1*yoc4zk*_up*MQ..*_ga*MTk3NjA3ODkwMy4xNzYxMjIwNzQ3*_ga_9024PBD45N*czE3NjEyMjA3NDckbzEkZzAkdDE3NjEyMjA3NDckajYwJGwwJGgxMTQ2NTU0NTg.', fullText: 'Evden kaçmış iki melez, Luke ve Thalia, Melez Kampı’na ilk defa giderken yolda neler yaşadılar? Percy ve Annabeth, pek de sevimli olmayan, ateş üfleyen bir giganttan, Hermes’e ait çok önemli bir eşyayı nasıl kurtaracak? Leo, Piper ve Jason kaçak bir masanın peşine düşünce karşılaştıkları çılgın yaratıklardan nasıl kurtulacak? Hem de 9. Depo havaya uçmadan önce!'},
+  { title: 'Zamanı Durdurmanın Yolları', author: 'Matt Haig', description: '"KAÇ ÖMÜR GEREK, YAŞAMAYI ÖĞRENMEK İÇİN?"', pages: 328, cover: 'https://domingo.com.tr/cdn/shop/products/9786051980560_front_cover_900x.jpg?v=1666760655', fullText: 'Tom Hazard’ın tehlikeli bir sırrı var. 41 yaşında sıradan bir tarih öğretmeni gibi görünse de nadir rastlanan bir hastalık yüzünden aslında yüzyıllardır hayatta. Shakespeare’le aynı sahnede yer almış, Kaptan Cook’la açık denizleri fethetmiş, Fitzgerald’larla içki içmiş. Ama şimdi, tek istediği normal bir hayat sürmek. Kimliğini değiştirmeye devam ettiği sürece geçmişini geride bırakabilir ve hayatta kalabilir. Yapmaması gereken tek bir şey var, âşık olmak.'},
+  { title: 'Neptün\'un Oğlu', author: 'Rick Riordan', description: 'Poseidon\'un oğlu Percy Jackson, uzun bir uykudan uyanıyor ve aniden kendini yılan saçlı iki kadınla yüz yüze buluyor.', pages: 472, cover: 'https://img.kitapyurdu.com/v1/getImage/fn:11903606/wh:true/wi:800?_gl=1*a60qtk*_up*MQ..*_ga*MzEzNDQ0MzUwLjE3NjEyMjExOTA.*_ga_9024PBD45N*czE3NjEyMjExOTAkbzEkZzEkdDE3NjEyMjExOTUkajU1JGwwJGg2ODQ2MDEzODU.', fullText:'Sorun şu ki, bu yaratıklar ölmek bilmiyor. Ancak bu, Percy\'nin sorunları arasında belki de en önemsizi. Çünkü Percy gizemli bir yaşlı kadın tarafından bir kampa götürülüyor. Melezlerle dolu bir kampa. Percy\'nin hayatında ilk defa gördüğü bir kampa. Ne yazık ki Percy geçmişinden yalnızca tek bir kişiyi hatırlıyor: Annabeth. Kesin olan bir şey var ki, Percy\'nin daha yapacak çok işi var. İki yeni melez arkadaşı Hazel ve Frank\'le birlikte, bugünedek hiç görmediği kadar ağır bir görevle karşı karşıya: Yediler Kehaneti. Bu yolda başarısız olurlarsa zarar görecek olan tek şey kamp değil ne yazık ki. Tehlikede olan, Percy\'nin eski yaşamı,tüm sevdikleri, tanrılar ve elbette ki tüm dünya...'},
+  { title: 'İmkânsız Yaratıklar', author: 'Katherine Rundell', description: ' İmkansız Yaratıklar bizi efsanelerdeki tüm o yaratıkların hâlâ yaşadığı vahşi ve büyüleyici bir yere götürüyor.', pages: 344, cover: 'https://domingo.com.tr/cdn/shop/files/9786051983332_front_cover_900x.jpg?v=1716207458', fullText: 'Büyükbabasının sözünü dinlemeyip boğulan bir griffin yavrusunu gizli gölden kurtardığı gün Christopher’ın hayatı sonsuza dek değişti. O gün Christopher, hiçbir haritada görünmeyen takımadaların varlığını öğrendi: Hiç var olmadıklarını ya da çoktan yok olduklarını sandığımız tüm efsanevi yaratıkların yaşadığı yer, ARŞİPELAGO. Ve aynı gün, uçan paltolu Malu’yla tanıştı. Peşindeki katilden kaçarken evinden fazlaca uzaklaşmış bu çaresiz kızı yalnız bırakamazdı. Üstelik katil, çok daha büyük bir kötülüğün parçasıydı. İkili, deniz canavarları, ölümcül bilmeceler, yırtıcı yaratıklar, meymenetsiz tiplerle dolu vahşi bir yolculuğa çıkacak; yolda sfenkslere danışacak, krakenlerle savaşıp ejderhalarla pazarlık etmek zorunda kalacak. Dünyanın kaderi bu iki çocuğun ellerinin arasında.'},
+  { title: 'Glow', author: 'Ned Beauman', description: 'Yaratıcılık, zekâ ve mizahla dolu benzersiz anlatım dilini gerilim türünün sürükleyiciliği ve keskin dönüşleriyle birleştirerek, ortaya tüm dünyayı dolaşan ve parçaları Londra’da bir araya gelen bir bilmece çıkarıyor. ', pages: 280, cover: 'https://domingo.com.tr/cdn/shop/products/Glow_540x.jpg?v=1569286146', fullText: 'Bir günü 25 saat olarak algılamasına sebep olan tuhaf bir rahatsızlıktan mustarip Londralı bir genç, korsan radyo istasyonunun vericisini korumakla görevli bir teriyer, güzelliği uyuşturucu kadar etkili –ve tehlikeli– genç bir kadın, birdenbire Londra sokaklarında beliren tilkiler, gün ortasında sokakta Burmalı avlayan beyaz minibüsler, karanlık amaçları olan bir maden şirketi ve tüm bunların birleştiği yerde, Güney Londra’nın eğlence hayatına sağlam bir giriş yapan gizemli uyuşturucu GLOW.'},
+  { title: 'Radley Ailesi', author: 'Matt Haig', description: 'Matt Haig, bu kez mizah ve gerilimi harmanlayarak aile sırları nereye kadar sır olarak kalabilir sorusunu kurcalıyor.', pages: 352, cover: 'https://domingo.com.tr/cdn/shop/files/9786051984117_front_cover-2_900x.jpg?v=1759317050', fullText: 'AİLELER. BAZEN KANINIZI KURUTUR. Peter çok çalışan bir doktor, Helen hafif mesafeli ama sorumlu bir eş, çocukları Rowan ve Clara ise ergenlikle cebelleşiyor. Radley Ailesi’nin sakin İngiliz banliyölerindeki diğer ailelerden pek bir farkı yok... Şey hariç: kendilerini inkâr etme becerileri. Radley Ailesi’nin hayatı altüst olmak üzere. Bir partiden dönerken saldırıya uğrayan Clara, kardeşi Rowan ile birlikte yıllardır uyuyamamalarının, salata yerken boğulacak gibi olmalarının ve dışarıya ancak 60 faktörlü̈ güneş kremi boca ederek çıkabilmelerinin ardındaki gerçeği nihayet keşfedecek. Ailenin başına bela açmaktan sorumlu Will Amcalarının çıkagelmesiyle, onları garip bulan kasaba halkına bu kez polisler de eklenecek. Peki kendini inkârdan kurtulmak seni gerçekten özgürleştirir mi yoksa karakola mı götürür?'},
+  { title: 'Yaşama Tutunmak İçin Nedenler', author: 'Matt Haig', description: 'Yaşama Tutunmak İçin Nedenler, dünyadaki vaktimizi en iyi şekilde geçirebilmek hakkında.', pages: 264, cover: 'https://domingo.com.tr/cdn/shop/products/9786051982656_front_cover_900x.jpg?v=1679558225', fullText: 'Matt Haig yirmi dört yaşındayken kelimenin gerçek anlamıyla uçurumun kenarındaydı ve atlamak üzereydi. Bu kitap onun neden atlamadığının, nasıl iyileştiğinin, anksiyete ve depresyonla yaşamayı nasıl öğrendiğinin hikâyesi. Aynı zamanda, nasıl daha iyi yaşanır, daha iyi sevilir, daha iyi okunur ve daha fazlası hissedilir gibi sorulara dair iyimser ve cesaretlendirici bir keşif yolculuğu. Haig’in zihninden geçenleri okudukça kendimizi daha iyi görüyor, içimizdeki dehlizlere inmeye daha kolay cesaret ediyoruz. Yaşama Tutunmak İçin Nedenler, iyi hissetmenin mümkün olmadığını düşündüğümüzde, halimizden dolayı suçluluk duymadan, yaşama bir ucundan tutunabilmek için yazılmış alçakgönüllü bir manifesto.'},
+  { title: 'Her Şeyin Bir İlki Var', author: 'Dan Santat', description: 'Bazen tek bir yolculuk, tüm yolculuğumuzu değiştirir.', pages: 320, cover: 'https://domingo.com.tr/cdn/shop/files/9786051983882_front_cover_900x.jpg?v=1749800326', fullText: 'İyi bir çocuk olmak, Dan’in kendini görünmez hissetmesine ya da zorbalığa uğramasına engel olmuyordu. Belki bu yüzden, ailesi ortaokuldan liseye geçtiği yılın yaz tatilinde onu bir okul gezisiyle Avrupa’ya göndermeye karar verdiğinde çok da heyecanlanmamıştı. Ama beklediğinin aksine, onunki Fransa’dan Almanya’ya, İsviçre’den İngiltere’ye uzanan, dünyayı ve özellikle de kendini keşfedeceği, heyecan verici ve duygu dolu bir ilkler yolculuğu olacaktı: ilk Fanta, ilk fondü, ilk aşk… Caldecott Madalyası sahibi Dan Santat’ın kendi hayatından esinlenerek kaleme aldığı bol ödüllü Her Şeyin Bir İlki Var, ergenlik döneminin kafa karışıklığını, utancını ve neşesini anlatan sıcacık bir grafik roman.'},
+  { title: 'Simyacı', author: 'Paulo Coelho', description: 'Simyacı`yı okumak, herkes daha uykudayken şafak vakti uyanıp güneşin doğuşunu izlemeye benziyor.', pages: 188, cover: 'https://img.kitapyurdu.com/v1/getImage/fn:11819904/wh:true/wi:800?_gl=1*1c08i42*_up*MQ..*_ga*MTc0MTk1NjM3OC4xNzYxMjI0NDQ5*_ga_9024PBD45N*czE3NjEyMjQ0NDgkbzEkZzAkdDE3NjEyMjQ0NDgkajYwJGwwJGgxMDI4MzczMjIx', fullText: 'Simyacı, İspanya`dan kalkıp Msır piramitlerinin eteklerinde hazinesini aramaya giden Endülüslü çoban Santiago`nun masalsı yaşamının öyküsü. Ama aynı zamanda bir "nasihatnâme"; "Yazgına nasıl egemen olacaksın? Mutluluğunu nasıl kuracaksın?" gibi sorulara yanıt arayan bir yaşam ve ahlak kılavuzu. Mistik bir peri masalına benzeyen bu romanın, dünyanın dört bir yanında bunca sevilmesinin gizi, kuşkusuz bu kılavuzluk niteliğinden kaynaklanıyor.'},
+  { title: 'Sol Ayağım', author: 'Christy Brown', description: 'Zorluklar, Başarmaya Engel Değil', pages: 184, cover: 'https://i.dr.com.tr/cache/500x400-0/originals/0001716966002-1.jpg', fullText: 'Doğuştan beyin felçli olan Christy Brown, konuşmasını ve hareketlerini kontrol edemiyordu. Ama zekâsı ve cesareti onun okuma ve yazmayı, resim yapmayı ve daktilo kullanmayı öğrenebilmesini, hatta bu kitabı yazabilmesini sağladı. Christy Brown, kendi yaşam öyküsünü kaleme aldığı bu kitabında bütün bunları öğrenebilmek için sol ayağını kullanarak nasıl büyük bir mücadele verdiğini ve hayata nasıl tutunduğunu anlatıyor.'},
+  { title: '1984', author: 'George Orwell', description: 'Parti’nin dünya görüşü, onu hiç anlayamayan insanlara çok daha kolay dayatılıyordu.', pages: 352, cover: 'https://img.kitapyurdu.com/v1/getImage/fn:11484453/wh:true/wi:800?_gl=1*qlz5zj*_up*MQ..*_ga*MTI1MDA5OTc3OC4xNzYxMzI0MDY1*_ga_9024PBD45N*czE3NjEzMjQwNjQkbzEkZzAkdDE3NjEzMjQwNjQkajYwJGwwJGgxNDE4ODA2OTcy', fullText: ' Her şeyi yutuyorlar ve hiçbir zarar görmüyorlardı çünkü tıpkı bir mısır tanesinin bir kuşun bedeninden sindirilmeden geçip gitmesi gibi, yuttuklarından geriye bir şey kalmıyordu. George Orwell’in kült kitabı Bin Dokuz Yüz Seksen Dört, yazarın geleceğe ilişkin bir kâbus senaryosudur. Bireyselliğin yok edildiği, zihnin kontrol altına alındığı, insanların makineleşmiş kitlelere dönüştürüldüğü totaliter bir dünya düzeni, romanda inanılmaz bir hayal gücüyle, en ince ayrıntısına kadar kurgulanmıştır. Geçmişte ve günümüzde dünya sahnesinde tezgâhlanan oyunlar düşünüldüğünde, ütopik olduğu kadar gerçekçi bir romandır Bin Dokuz Yüz Seksen Dört. Güncelliğini hiçbir zaman yitirmeyen bir başyapıttır; yalnızca yarına değil, bugüne de ilişkin bir uyarı çığlığıdır.'},
+  { title: 'Don Kişot', author: 'Miguel de Cervantes Saavedra', description :'Don Kişot’u bilirsiniz, hani şu ince-uzun, sakallı, şövalye romanları okuya okuya sonunda şövalye olmaya özenen roman karakteri. Dulcinea del Toboso’ya âşıktır, kendi gibi zayıf, çelimsiz Rocinante adlı bir atı vardır.', pages: 292, cover: 'https://images.ykykultur.com.tr/upload/image/don_kisot-1398.jpg', fullText: 'Seyisi-yardımcısı-dostu Sanço Panza ile atışır sık sık. İşte yeldeğirmenlerine savaş açan bu âşık, yaşlı şövalye, Miguel de Cervantes Saavedra’nın yazdığı bu romanın başkahramanıdır. Edebiyatta roman türünün başlangıcı sayılan ve birinci bölümü 1605 yılında yayımlanan İspanyol edebiyatının bu başyapıtı, yayımlandığı günden beri pek çok dile çevrildi, defalarca basıldı.'},
+  { title: 'Yaşlı Adam ve Deniz', author: 'Ernest Hemingway', description: 'The Old Man And The Sea', pages: 88, cover: 'https://img.kitapyurdu.com/v1/getImage/fn:7672921/wh:true/wi:800?_gl=1*8wwsz1*_up*MQ..*_ga*MTQ0MTE4NzUzLjE3NjEzMjY1MTk.*_ga_9024PBD45N*czE3NjEzMjY1MTkkbzEkZzAkdDE3NjEzMjY1MTkkajYwJGwwJGgxMDM2NTMwMDI5', fullText: 'Yaşlı bir Kübalı balıkçının açık denizde Gulf Stream’e kapılmış olarak dev bir kılıçbalığıyla olan can yakıcı mücadelesi son derece sade ve kuvvetli kelimelerle anlatılıyor. Bu hikâyesiyle Hemingway, yenilgiye karşı cesaret, kayba karşı şahsi başarı temasını kendine has modern üslubuyla yeni baştan heykelleştirmiştir.'},
+  { title: 'Sırça Fanus', author: 'Sylvia Plath', description: '“Neşeli, hüzünlü, yalın, parlak ve doğal. En üstün niteliğiyse şaşırtıcı derecede dolaysız oluşu, tıpkı güpegündüz çekilmiş bir dizi fotoğraf gibi.”', pages: 252, cover: 'https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQcg2LKHJlF4JeYd97Y90nAq59_394cOEHJRKGubVXNREFWYtKbUuxs-sOtgAY9zpkO1M_1tUB_rm8Y-vH5_KnNF-uNTkiVm_nrgMO9JoQ', fullText: 'Parlak bir üniversite öğrencisi olan Esther Greenwood, 1950’lerde yayın dünyasında acımasız bir rekabetin sürdüğü New York’a büyük hayallerle gelir ve önemli bir moda dergisinde iş bulur. Kapıldığı beklentilerle karşısına çıkan fırsatların yoğunluğu, masumluğunu yitiren genç kızın zamanla kaldıramayacağı bir boyuta ulaşır ve Esther kendini tam bir karabasanın içinde bulur. Kimlik arayışı peşinde ürkütücü bir yola giren duyarlı ve hevesli bir genç kadının üniversite yılları, erkeklerle ilişkileri, yaşadığı çöküş, intihar girişimleri ve gördüğü psikolojik tedaviler mizahi bakış açısı unutulmadan son derece içtenlikle işlenmiş.'},
+  { title: 'Athena\'nın İşareti', author: 'Rick Riordan', description: 'ANNABETH dehşet içinde. Hera sağ olsun, altı aylık ayrılıktan sonra tam Percy’yle yeniden bir araya geleceklerken Jüpiter Kampı onlarla savaşa hazırlanıyor.', pages: 556, cover: 'https://img.kitapyurdu.com/v1/getImage/fn:11944602/wh:true/wi:800?_gl=1*15xewsi*_up*MQ..*_ga*MTk2MjA5MTU4My4xNzYxMzI3NDYw*_ga_9024PBD45N*czE3NjEzMjc0NjAkbzEkZzAkdDE3NjEzMjc0NjAkajYwJGwwJGgxNjg4Njc3MDA1', fullText: ' 2. Argo, ateş püskürten gemi başı Festus ile birlikte ne yazık ki hiç de barışçıl bir görünüme sahip değil. Annabeth, JASON’ın güverteden Romalılara barış sinyalleri vermesini umuyor. Ancak bu, tek sorun değil. Cebinde annesinin, her hatırladığında sinirlerini bozan hediyesini taşıyor: Athena’nın İşareti. Yedi melezi Ölümün Kapıları’na götürecek kehanet zaten ürkütücü. Bunun üstüne Athena ondan neden bu kadar tehlikeli bir görev bekliyor ki? Ancak Annabeth’in en büyük korkusu, PERCY’nin değişmiş olması. Ya Percy artık bir Romalı olduysa? Ya eski arkadaşlarına artık ihtiyaç duymuyorsa? Savaşın ve bilgeliğin tanrıçasının kızı Annabeth, doğuştan bir lider olduğunu biliyor. Ama yanında Yosun Kafa olmadan hiçbir yere adım atmak istemiyor. Dört farklı melezin bakış açısıyla yazılmış olan Athena’nın İşareti, kadim topraklara, Roma’ya kadar uzanan efsanevi bir macera. Çok önemli buluşlar, insanı dehşete düşürecek fedakârlıklar ve akla hayale gelmeyecek korkular, kehanetteki yedi melezi bekliyor. Buyurun 2. Argo’nun güvertesine, eğer cesaretiniz varsa…'},
+
+];
+
+
+
+function getAllQuotes(){ return JSON.parse(localStorage.getItem('rafboxd_quotes') || '{}'); }
+function saveAllQuotes(obj){ localStorage.setItem('rafboxd_quotes', JSON.stringify(obj)); }
+function getQuotesForBook(idx){ const all = getAllQuotes(); return all[idx] || []; }
+function addQuoteForBook(idx,text){ if(!text||!text.trim()) return; const all=getAllQuotes(); if(!all[idx]) all[idx]=[]; all[idx].unshift({text:text.trim(),date:new Date().toISOString()}); saveAllQuotes(all);}
+function deleteQuote(idx,qidx){ const all=getAllQuotes(); if(!all[idx]) return; all[idx].splice(qidx,1); if(all[idx].length===0) delete all[idx]; saveAllQuotes(all); }
+
+const container = document.getElementById('books-container');
+const bookModal = new bootstrap.Modal(document.getElementById('bookModal'));
+const modalTitle = document.getElementById('bookModalTitle');
+const modalBody = document.getElementById('bookModalBody');
+const quotesModalBody = document.getElementById('quotesModalBody');
+
+let showOnlyRead = false;
+let showOnlyFavorite = false;
+let showOnlyToRead = false;
+
+function renderBooks(){
+  const query = document.getElementById('search-input')?.value.toLowerCase() || '';
+  container.innerHTML='';
+  books.forEach((book,index)=>{
+    const isRead = localStorage.getItem('read_'+index) === 'true';
+    const isFavorite = localStorage.getItem('favorite_'+index) === 'true';
+    const isToRead = localStorage.getItem('toread_'+index) === 'true';
+    const rating = localStorage.getItem('rating_'+index)||0;
+
+    if(showOnlyRead && !isRead) return;
+    if(showOnlyFavorite && !isFavorite) return;
+    if(showOnlyToRead && !isToRead) return;
+    if(query && !book.title.toLowerCase().includes(query) && !book.author.toLowerCase().includes(query)) return;
+
+    let starsHTML=''; 
+    for(let i=1;i<=5;i++){ starsHTML+=`<span class="star ${i<=rating?'filled':''}" data-index="${index}" data-value="${i}">&#9733;</span>`; }
+
+    const card=document.createElement('div'); 
+    card.className='col'; 
+    card.innerHTML=`
+      <div class="card card-horizontal h-100 shadow-sm">
+        <img src="${book.cover}" class="card-img-top" alt="${book.title}" data-index="${index}">
+        <div class="card-body position-relative">
+          <button class="btn btn-sm btn-toread position-absolute top-0 end-0 m-2" data-index="${index}">
+            <i class="bi ${isToRead?'bi-bookmark-check-fill text-info':'bi-bookmarks'}"></i>
+          </button>
+          <h5 class="card-title">${book.title}</h5>
+          <h6 class="text-secondary mb-2">${book.author}</h6>
+          <p class="card-text">${book.description}</p>
+          <p class="text-muted">${book.pages} sayfa</p>
+          <div class="d-flex align-items-center mt-2 justify-content-start">
+            <button class="btn btn-outline-light btn-okudum ${isRead?'okundu':''}" data-index="${index}">Okudum</button>
+            <button class="btn btn-sm btn-favorite ms-2" data-index="${index}">
+              <i class="bi ${isFavorite?'bi-suit-heart-fill text-danger':'bi-suit-heart'}"></i>
+            </button>
+            <div class="rating-container ms-auto">${starsHTML}</div>
+          </div>
+        </div>
+      </div>`;
+    container.appendChild(card);
+  });
+  updateFilterButtons();
+}
+
+function updateFilterButtons(){
+  document.getElementById('filter-read').className = showOnlyRead?'btn btn-light btn-sm':'btn btn-outline-light btn-sm';
+  document.getElementById('filter-favorite').className = showOnlyFavorite?'btn btn-danger btn-sm':'btn btn-outline-danger btn-sm';
+  document.getElementById('filter-toread').className = showOnlyToRead?'btn btn-info btn-sm':'btn btn-outline-info btn-sm';
+}
+
+function openBookModal(idx){
+  const book = books[idx];
+  const quotes = getQuotesForBook(idx);
+  modalTitle.textContent = book.title;
+
+  let quotesHtml = quotes.length===0?'<p class="text-muted">Bu kitaba ait alıntı bulunmuyor.</p>':'<ul class="list-group mb-2">';
+  quotes.forEach((q,qi)=>{
+    const date = new Date(q.date).toLocaleString();
+    quotesHtml+=`<li class="list-group-item bg-dark text-light d-flex justify-content-between align-items-start">
+      <div><small class="text-muted">${date}</small><div>${q.text}</div></div>
+      <button class="btn btn-sm btn-danger btn-delete-quote" data-idx="${idx}" data-qidx="${qi}"><i class="bi bi-trash"></i></button>
+    </li>`;
+  });
+  if(quotes.length>0) quotesHtml+='</ul>';
+
+  modalBody.innerHTML=`
+    <div class='d-flex'>
+      <img src="${book.cover}" style="max-width:250px; width:auto; height:auto; object-fit:contain; margin-right:15px;" />
+      <div style="flex:1">
+        <p><strong>Yazar:</strong> ${book.author}</p>
+        <p><strong>Sayfa:</strong> ${book.pages}</p>
+        <p>${book.fullText}</p>
+        <div class="mt-2">
+          <input type="text" class="form-control form-control-sm mb-2" id="quoteInput" placeholder="Alıntı ekle">
+          <button class="btn btn-sm btn-warning mb-2" id="addQuoteBtn">Ekle</button>
+          <div id="quotesList">${quotesHtml}</div>
+        </div>
+      </div>
+    </div>`;
+
+  bookModal.show();
+
+  document.getElementById('addQuoteBtn').onclick = ()=>{
+    const text = document.getElementById('quoteInput').value;
+    addQuoteForBook(idx,text);
+    document.getElementById('quoteInput').value='';
+    openBookModal(idx);
+  }
+
+  document.querySelectorAll('.btn-delete-quote').forEach(btn=>{
+    btn.onclick=()=>{
+      deleteQuote(btn.dataset.idx,btn.dataset.qidx);
+      openBookModal(idx);
+    }
+  });
+}
+
+function openQuotesModal(){
+  const allQuotes = getAllQuotes();
+  let html = '';
+  for(const idx in allQuotes){
+    const book = books[idx];
+    allQuotes[idx].forEach(q=>{
+      const date = new Date(q.date).toLocaleString();
+      html += `<li class="list-group-item bg-dark text-light">
+        <strong>${book.title}</strong> <small class="text-muted">${date}</small>
+        <div>${q.text}</div>
+      </li>`;
+    });
+  }
+  if(!html) html='<p class="text-muted">Henüz alıntı bulunmuyor.</p>';
+  quotesModalBody.innerHTML=`<ul class="list-group">${html}</ul>`;
+  const modal = new bootstrap.Modal(document.getElementById('quotesModal'));
+  modal.show();
+}
+
+document.getElementById('clearQuotes').addEventListener('click',()=>{
+  if(confirm('Tüm alıntılar silinsin mi?')){
+    localStorage.removeItem('rafboxd_quotes');
+    quotesModalBody.innerHTML="<p class='text-muted'>Henüz alıntı bulunmuyor.</p>";
+  }
+});
+
+container.addEventListener('click', e => {
+  const closestImg = e.target.closest('.card-img-top');
+  if(closestImg){ openBookModal(closestImg.dataset.index); return; }
+  if(e.target.classList.contains('btn-okudum')){ const idx=e.target.dataset.index; localStorage.setItem('read_'+idx,!(localStorage.getItem('read_'+idx)==='true')); renderBooks(); return; }
+  if(e.target.closest('.btn-favorite')){ const idx=e.target.closest('.btn-favorite').dataset.index; localStorage.setItem('favorite_'+idx,!(localStorage.getItem('favorite_'+idx)==='true')); renderBooks(); return; }
+  if(e.target.closest('.btn-toread')){ const idx=e.target.closest('.btn-toread').dataset.index; localStorage.setItem('toread_'+idx,!(localStorage.getItem('toread_'+idx)==='true')); renderBooks(); return; }
+  if(e.target.classList.contains('star')){ const idx=e.target.dataset.index; const value=e.target.dataset.value; localStorage.setItem('rating_'+idx,value); renderBooks(); return; }
+});
+
+document.getElementById('filter-read').addEventListener('click',()=>{ showOnlyRead=!showOnlyRead; showOnlyFavorite=false; showOnlyToRead=false; renderBooks(); });
+document.getElementById('filter-favorite').addEventListener('click',()=>{ showOnlyFavorite=!showOnlyFavorite; showOnlyRead=false; showOnlyToRead=false; renderBooks(); });
+document.getElementById('filter-toread').addEventListener('click',()=>{ showOnlyToRead=!showOnlyToRead; showOnlyRead=false; showOnlyFavorite=false; renderBooks(); });
+
+document.getElementById('random-book').addEventListener('click',()=>{ 
+  const randomIndex = Math.floor(Math.random()*books.length);
+  openBookModal(randomIndex);
+});
+
+document.getElementById('search-input')?.addEventListener('input', renderBooks);
+document.getElementById('my-quotes').addEventListener('click', openQuotesModal);
+
+renderBooks();
+</script>
+<script>
+  async function kitaplariGetir() {
+    const yanit = await fetch('/books');
+    const kitaplar = await yanit.json();
+
+    const liste = document.getElementById('kitap-listesi');
+    liste.innerHTML = '';
+
+    kitaplar.forEach(kitap => {
+      const kart = document.createElement('div');
+      kart.classList.add('card', 'm-3', 'p-3');
+      kart.style.width = '200px';
+
+      kart.innerHTML = `
+        <img src="${kitap.Image}" alt="${kitap.Title}" style="width:100%; height:250px; object-fit:cover;">
+        <h5 class="mt-2">${kitap.Title}</h5>
+        <p>${kitap.Author}</p>
+      `;
+      liste.appendChild(kart);
+    });
+  }
+
+  window.onload = kitaplariGetir;
+</script>
+</body>
+</html>
